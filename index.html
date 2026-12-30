@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-iy7S1AxWB7321yoEWlIYt6QcMQK4mhvGHl3vsWur+Y4=' blob:; font-src data:; img-src data: blob:; style-src 'unsafe-inline'; connect-src 'self'">
+<meta name="theme-color" content="#087e6a">
+<link id="icon" rel="icon" href="data:,">
+<title>矩阵论 · 私人研习室</title>
+<style id="cover">
+*{box-sizing:border-box}
+body{margin:0;color:#133932;font:15px/1.65 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:#f3f8f7}
+#gate{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(#4389701c 1px,transparent 1.2px) 0 0/19px 19px,radial-gradient(ellipse at 50% 30%,#fff,#eff8f4)}
+#panel{background:white;border:1px solid #d5e6e0;border-radius:22px;box-shadow:0 18px 70px #074b3e12,0 4px 10px #074b3e05;overflow:hidden;width:min(100%,442px)}
+#art{background:linear-gradient(125deg,#e6f8ef,#c8eee6);height:135px;position:relative;overflow:hidden;border-bottom:1px solid #d2eae3}
+#art>svg{position:absolute;right:4%;height:100%;width:65%}
+#brand{position:absolute;top:35px;left:32px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;font-weight:700;letter-spacing:2px;font-size:20px;color:#0a6856}
+#form{padding:28px 32px 22px}
+h1{font-size:24px;margin:0 0 6px;font-weight:680}
+p{margin:0 0 20px;font-size:14px;color:#5e7570}
+label{font-weight:600;font-size:14px}
+button,input{font:inherit;border-radius:10px;width:100%;padding:12px;min-height:47px}
+button{cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;background:#007e69;border:1px solid transparent;color:white;font-weight:600}
+button:hover{background:#066854}
+input{border:1px solid #cbdcd5;margin:7px 0 14px;color:#193c36;background:#fafcfb;letter-spacing:1px}
+input::placeholder{color:#7c928c;letter-spacing:0;font-size:14px}
+input:focus,button:focus-visible{outline:3px solid #9cddcb;outline-offset:2px}
+button:disabled{opacity:.65;cursor:progress}
+#pick{margin-top:10px;background:white;border-color:#c5dfd7;color:#087765}
+#pick:hover{background:#eff9f5}
+#status{font-size:13px;color:#657e78;line-height:1.6;text-align:center;margin:17px 0 0;min-height:21px}
+#status.error{color:#ae351f}
+[hidden]{display:none!important}
+@media(max-width:450px){#form{padding:23px 21px 18px}#brand{left:22px;top:29px}#art{height:121px}#art>svg{right:0}}
+</style>
+</head>
+<body>
+<div id="gate">
+  <section id="panel">
+    <div id="art">
+      <div id="brand">
+        <svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><path fill="#036855" d="M1 24 18 34 35 24 18 14Z"/><path fill="#20b68e" stroke="#def6ed" d="M1 17 18 27 35 17 18 7Z"/><path fill="#00836e" stroke="#def6ed" d="M1 10 18 20 35 10 18 0Z"/><path fill="#68d9ae" d="M10 5 18 10 26 5 18 0Z"/></svg>
+        矩阵论
+      </div>
+      <svg viewBox="0 0 255 138" aria-hidden="true" fill="none">
+        <defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" stroke="#128976" stroke-width=".7"/></pattern><g id="plane"><rect width="100" height="100" fill="#14b997" fill-opacity=".17" stroke="#0c9278" stroke-width=".8"/><rect width="100" height="100" fill="url(#grid)"/></g></defs>
+        <use href="#plane" transform="matrix(1.44 -.43 .55 .55 31 63)"/><use href="#plane" transform="matrix(1.44 -.43 -.5 -.77 83 129)"/>
+        <g stroke="#057761" stroke-width="1.1"><path d="M130 68V6l-3 6m3-6 3 6M130 68l101 27-5 -4m5 4-7 1M130 68l-80 52 7-1m-7 1 4-6"/><path d="M57 90 203 46" stroke-width="1.9"/></g><circle cx="130" cy="68" r="2.7" fill="#075949"/>
+      </svg>
+    </div>
+    <div id="form">
+      <h1>解锁研习室</h1>
+      <p>使用本地密钥打开学习资料。刷新或关闭页面后，需要重新解锁。</p>
+      <label for="secret">访问密钥</label>
+      <input id="secret" type="password" placeholder="粘贴访问密钥" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="100">
+      <button id="unlock"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v3"/></svg>解锁并进入</button>
+      <input hidden id="keyFile" type="file" accept=".txt,text/plain">
+      <button id="pick"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" aria-hidden="true"><path d="M3 19V5q0-2 2-2h5l3 3h7q2 0 2 2v11q0 2-2 2H5q-2 0-2-2ZM3 10h19"/></svg>选择密钥文件</button>
+      <div id="status" role="status" aria-live="polite">密钥仅在当前浏览器内使用</div>
+      <noscript>请启用 JavaScript 后重新打开。</noscript>
+    </div>
+  </section>
+</div>
+<div id="app" hidden></div>
+<script>(() => {
+  'use strict'
+  const $ = id => document.getElementById(id)
+  const secret = $('secret'), input = $('keyFile'), button = $('unlock')
+  const message = (text, error=false) => {
+    $('status').textContent = text
+    $('status').classList.toggle('error', error)
+  }
+
+  async function openObject(key, id, name, signal) {
+    if (!/^[a-f0-9]{32}$/.test(id)) throw new Error('invalid object')
+    const res = await fetch('./objects/'+id+'.bin', {credentials:'omit',redirect:'error',signal})
+    if (!res.ok) throw new Error('unavailable')
+    const bytes = new Uint8Array(await res.arrayBuffer())
+    return crypto.subtle.decrypt({
+      name:'AES-GCM',iv:bytes.subarray(0,12),tagLength:128,
+      additionalData:new TextEncoder().encode('matrix-pages-v1/'+name)
+    },key,bytes.subarray(12))
+  }
+
+  async function unlock() {
+    if (button.disabled) return
+    if (!window.isSecureContext || !crypto.subtle || !window.DecompressionStream) {
+      message('请使用最新版浏览器，通过 HTTPS 访问。',true)
+      return
+    }
+    const value=secret.value.trim()
+    if(!/^[A-Za-z0-9_-]{43}$/.test(value)){
+      message('请提供完整的 43 位访问密钥或选择本地密钥文件。',true)
+      secret.focus()
+      return
+    }
+    button.disabled=$('pick').disabled=secret.disabled=true
+    secret.value=''
+    message('正在解锁…')
+    try{
+      const raw=Uint8Array.from(atob(value.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0))
+      const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt'])
+      raw.fill(0)
+      const compressed=await openObject(key,'ac58aa4544277b868a2d2efddd1640aa','app')
+      const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'))
+      const {script,css,icon,pages}=await new Response(stream).json()
+      const style=document.createElement('style')
+      style.textContent=css
+      document.head.append(style)
+      $('icon').href=icon
+      window.matrixVault=Object.freeze({
+        icon,
+        async readPage(path,signal){
+          const data=await openObject(key,pages[path],path,signal)
+          return new Blob([data],{type:'image/webp'})
+        }
+      })
+      message('正在打开研习室…')
+      const src=URL.createObjectURL(new Blob([script],{type:'text/javascript'}))
+      try{
+        await new Promise((resolve,reject)=>{
+          const tag=document.createElement('script')
+          tag.onload=resolve
+          tag.onerror=reject
+          tag.src=src
+          document.body.append(tag)
+        })
+      }finally{URL.revokeObjectURL(src)}
+      if(!$('app').firstElementChild)throw new Error('startup')
+      $('cover').remove()
+      $('gate').remove()
+      $('app').hidden=false
+      window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
+    }catch(e){
+      message(e.name==='OperationError'?'密钥不正确或资料校验失败，请重试。':'未能加载资料，请检查网络后刷新页面重试。',true)
+      button.disabled=$('pick').disabled=secret.disabled=false
+      secret.focus()
+    }
+  }
+  button.onclick=unlock
+  secret.onkeydown=e=>{if(e.key==='Enter')unlock()}
+  $('pick').onclick=()=>input.click()
+  input.onchange=async()=>{
+    const file=input.files[0]
+    input.value=''
+    if(!file)return
+    if(file.size>128)return message('请使用本地保存的密钥文本文件。',true)
+    try{secret.value=(await file.text()).trim();await unlock()}
+    catch{message('密钥文件读取失败，请直接粘贴密钥。',true)}
+  }
+})()
+</script>
+</body>
+</html>
