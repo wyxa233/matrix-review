@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-M8JUgQswmEJRweVK4FdtfxrWR8YP90V8RpMWA6JI13g=' blob:; font-src data:; img-src data: blob:; style-src 'unsafe-inline'; connect-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-8R85TTj8NEQ7GFoNcElK1npf2JWss4JP9+VEdShww04=' blob:; font-src data:; img-src data: blob:; style-src 'unsafe-inline'; connect-src 'self'">
 <meta name="theme-color" content="#087e6a">
 <link id="icon" rel="icon" href="data:,">
 <title>矩阵论 · 私人研习室</title>
@@ -110,7 +110,7 @@ button:disabled{opacity:.65;cursor:progress}
         info:encoder.encode('browser annotations')
       },material,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
       raw.fill(0)
-      const compressed=await openObject(key,'e1b237b75ef8c00856631801a4de5177','app')
+      const compressed=await openObject(key,'71a84072f1f632fc5aa0756c916c9ebe','app')
       const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'))
       const {script,css,icon,pages}=await new Response(stream).json()
       const style=document.createElement('style')
