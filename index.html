@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-AxkkYXoESQv/EvRYbP/hv8NvKcG6zdifnUYrToJ/ido=' blob:; font-src data:; img-src data: blob:; style-src 'unsafe-inline'; connect-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-M8JUgQswmEJRweVK4FdtfxrWR8YP90V8RpMWA6JI13g=' blob:; font-src data:; img-src data: blob:; style-src 'unsafe-inline'; connect-src 'self'">
 <meta name="theme-color" content="#087e6a">
 <link id="icon" rel="icon" href="data:,">
 <title>矩阵论 · 私人研习室</title>
@@ -102,8 +102,15 @@ button:disabled{opacity:.65;cursor:progress}
     try{
       const raw=Uint8Array.from(atob(value.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0))
       const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt'])
+      // Separate the device's annotation records from course content.
+      const encoder=new TextEncoder()
+      const material=await crypto.subtle.importKey('raw',raw,'HKDF',false,['deriveKey'])
+      const notesKey=await crypto.subtle.deriveKey({
+        name:'HKDF',hash:'SHA-256',salt:encoder.encode('matrix-notebook-v1'),
+        info:encoder.encode('browser annotations')
+      },material,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
       raw.fill(0)
-      const compressed=await openObject(key,'38847d9de0e80ac84650a4cdd746903d','app')
+      const compressed=await openObject(key,'e1b237b75ef8c00856631801a4de5177','app')
       const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'))
       const {script,css,icon,pages}=await new Response(stream).json()
       const style=document.createElement('style')
@@ -112,6 +119,21 @@ button:disabled{opacity:.65;cursor:progress}
       $('icon').href=icon
       window.matrixVault=Object.freeze({
         icon,
+        async sealNote(id,text){
+          const iv=crypto.getRandomValues(new Uint8Array(12))
+          const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:encoder.encode(id)},notesKey,encoder.encode(text))
+          const bytes=new Uint8Array(iv.length+cipher.byteLength)
+          bytes.set(iv)
+          bytes.set(new Uint8Array(cipher),iv.length)
+          let binary=''
+          for(let offset=0;offset<bytes.length;offset+=8192)binary+=String.fromCharCode(...bytes.subarray(offset,offset+8192))
+          return btoa(binary)
+        },
+        async openNote(id,cipher){
+          const bytes=Uint8Array.from(atob(cipher),c=>c.charCodeAt(0))
+          const text=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.subarray(0,12),additionalData:encoder.encode(id)},notesKey,bytes.subarray(12))
+          return new TextDecoder().decode(text)
+        },
         async readPage(path,signal){
           const data=await openObject(key,pages[path],path,signal)
           return new Blob([data],{type:'image/webp'})
